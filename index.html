@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Nội hoả linh đan 1-2-6</title>
+<meta name="claude:search" content="Bộ đếm tập thở nội hoả linh đan theo tỷ lệ 1-2-6. Nhập số giây hít vào, bấm bắt đầu, trang đếm ngược hít vào, ngưng, thở ra và kêu chuông khi chuyển giai đoạn. Breathing timer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@500;600&display=swap">
+<style>
+/* bố cục: một cột, vòng khí ở giữa, thanh tỷ lệ 1-2-6 bên dưới */
+:root{--bg:#eef3f1;--panel:#fff;--fg:#14262a;--muted:#546a6d;--line:#cbd9d5;--hit:#0f7c6c;--ngung:#96660d;--tho:#3b5ba9;--on:#fff;
+--body:'Be Vietnam Pro',system-ui,sans-serif;--disp:'Lora',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1d;--panel:#152528;--fg:#e4efec;--muted:#93aaab;--line:#29413f;--hit:#4cc4ae;--ngung:#e0ac4c;--tho:#8aa8ee;--on:#0e1a1d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a1d;--panel:#152528;--fg:#e4efec;--muted:#93aaab;--line:#29413f;--hit:#4cc4ae;--ngung:#e0ac4c;--tho:#8aa8ee;--on:#0e1a1d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+main{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:18px;text-align:center}
+h1{font:600 26px/1.3 var(--disp);margin:0}
+p{margin:0;color:var(--muted)}
+.setup{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+input[type=number]{width:5em;font:700 20px var(--body);text-align:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg)}
+input:disabled{opacity:.55}
+.ring{--c:var(--hit);position:relative;width:min(300px,80vw);aspect-ratio:1;margin:0 auto;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center}
+.orb{position:absolute;inset:6px;border-radius:50%;background:var(--c);opacity:.2;transform:scale(.45)}
+.center{position:relative}
+#phase{font:600 24px var(--disp);color:var(--c)}
+#count{font:700 76px/1.1 var(--body);font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:1fr 2fr 6fr;gap:4px}
+.seg{--c:var(--hit);min-width:0;font-size:13px}
+.seg:nth-child(2){--c:var(--ngung)}.seg:nth-child(3){--c:var(--tho)}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:4px}
+.fill{height:100%;width:0;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--panel);border-radius:10px;padding:10px 4px;font-size:12px;color:var(--muted)}
+.stats b{display:block;font-size:20px;color:var(--fg);font-variant-numeric:tabular-nums}
+.record{border:2px solid var(--ngung);border-radius:12px;padding:12px;color:var(--muted)}
+.record b{display:block;font-size:30px;color:var(--ngung);font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:10px}
+button{flex:1;font:700 17px var(--body);padding:14px;border-radius:12px;border:2px solid var(--hit);background:var(--hit);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--hit)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tho);outline-offset:2px}
+label.chk{color:var(--muted);font-size:14px}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<div><h1>Nội hoả linh đan 1-2-6</h1><p>Hít vào, ngưng, thở ra</p></div>
+<div class="setup"><label for="sec">Hít vào</label><input id="sec" type="number" min="1" max="60" step="1" value="4" inputmode="numeric"><span>giây</span></div>
+<p id="plan" aria-live="polite"></p>
+<div class="ring" id="ring"><div class="orb" id="orb"></div><div class="center"><div id="phase" aria-live="assertive">Sẵn sàng</div><div id="count">4</div></div></div>
+<div class="bar" id="bar">
+<div class="seg"><div class="track"><div class="fill"></div></div>Hít</div>
+<div class="seg"><div class="track"><div class="fill"></div></div>Ngưng</div>
+<div class="seg"><div class="track"><div class="fill"></div></div>Thở ra</div>
+</div>
+<div class="btns"><button id="start">Bắt đầu</button><button id="end" class="alt" hidden>Kết thúc</button></div>
+<label class="chk"><input type="checkbox" id="sound" checked> Bật tiếng báo</label>
+<div class="stats"><div><b id="one">00:36</b>một hơi thở</div><div><b id="total">00:00</b>tổng đã tập</div><div><b id="num">0</b>hơi hoàn thành</div></div>
+<div class="record" aria-live="polite">Kỷ lục một hơi thở<b id="best">--:--</b><span id="bestNote">Hoàn thành một hơi để ghi kỷ lục</span><div id="bestCount"></div></div>
+<small>Người mới nên bắt đầu 3–4 giây và không cố nín. Chóng mặt, tức ngực hay khó chịu thì dừng và thở bình thường. Không tập khi đang lái xe hoặc ở dưới nước. Người có bệnh tim mạch, huyết áp, hô hấp hoặc đang mang thai nên hỏi bác sĩ trước.</small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PH=[["Hít vào",1,"--hit",[784,1175]],["Ngưng",2,"--ngung",[988,988]],["Thở ra",6,"--tho",[1175,784]]];
+const fills=[...document.querySelectorAll('.fill')];
+let ac=null,out=null,nodes=[],timer=null,t0=0,dur=4,queued=0,lock=null,best=0,bestN=0;
+const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const val=()=>Math.min(60,Math.max(1,Math.round(+$('sec').value)||4));
+function preview(){const n=val();$('plan').textContent=`Hít ${n}s, ngưng ${2*n}s, thở ra ${6*n}s`;$('one').textContent=fmt(9*n);if(!timer)$('count').textContent=n}
+function tone(at,f,len){for(const [type,mul,vol] of [['triangle',1,0.9],['square',2,0.18]]){
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f*mul;
+ g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+0.015);g.gain.setValueAtTime(vol,at+len-0.08);g.gain.exponentialRampToValueAtTime(0.0001,at+len);
+ o.connect(g).connect(out);o.start(at);o.stop(at+len+0.02);nodes.push(o);o.onended=()=>{nodes=nodes.filter(x=>x!==o)}}}
+function hush(){nodes.forEach(o=>{try{o.stop();o.disconnect()}catch(e){}});nodes=[]}
+function audio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+  out=ac.createDynamicsCompressor();out.threshold.value=-6;out.ratio.value=12;out.connect(ac.destination)}
+ ac.resume();if(navigator.audioSession)navigator.audioSession.type='playback';return true}catch(e){return false}}
+/* hẹn trước ít nhất 2 phút tiếng báo để vẫn kêu khi tab chạy nền */
+function feed(){if(!timer||!$('sound').checked||!ac)return;
+ const el=(performance.now()-t0)/1000;
+ while(queued*9*dur<el+120){let acc=queued*9*dur;
+  PH.forEach(p=>{const d=acc-el;if(d>-0.2){const at=ac.currentTime+Math.max(0,d)+0.03;tone(at,p[3][0],0.4);tone(at+0.5,p[3][1],0.6)}acc+=p[1]*dur});queued++}}
+function schedule(){hush();if(!$('sound').checked||!audio())return;
+ queued=Math.floor((performance.now()-t0)/1000/(9*dur));feed()}
+async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function unwake(){try{lock&&lock.release()}catch(e){}lock=null}
+function paint(i,frac){const scale=i===0?0.45+0.55*frac:i===1?1:1-0.55*frac;$('orb').style.transform=`scale(${scale})`}
+function tick(){
+ const el=(performance.now()-t0)/1000,cycle=Math.floor(el/(9*dur)),pos=el-cycle*9*dur;
+ let acc=0,i=0;while(i<2&&pos>=acc+PH[i][1]*dur){acc+=PH[i][1]*dur;i++}
+ const len=PH[i][1]*dur,frac=(pos-acc)/len;
+ if($('phase').textContent!==PH[i][0]){$('phase').textContent=PH[i][0];$('ring').style.setProperty('--c',`var(${PH[i][2]})`)}
+ $('count').textContent=Math.ceil(len-(pos-acc));
+ fills.forEach((f,k)=>f.style.width=(k<i?100:k===i?frac*100:0)+'%');
+ if(cycle>0&&(9*dur>best||(9*dur===best&&cycle>bestN))){best=9*dur;bestN=cycle;
+  $('best').textContent=fmt(best);$('bestNote').textContent=`Hít ${dur}s, ngưng ${2*dur}s, thở ra ${6*dur}s`;
+  $('bestCount').textContent=`${bestN} hơi liên tục`}
+ paint(i,frac);$('total').textContent=fmt(el);$('num').textContent=cycle;feed()}
+function run(){
+ dur=val();$('sec').value=dur;preview();
+ try{localStorage.setItem('sec',dur)}catch(e){}
+ t0=performance.now();timer=setInterval(tick,50);schedule();wake();
+ $('sec').disabled=true;$('start').hidden=true;$('end').hidden=false;tick()}
+function reset(){
+ clearInterval(timer);timer=null;hush();unwake();
+ $('phase').textContent='Sẵn sàng';$('ring').style.setProperty('--c','var(--hit)');paint(0,0);fills.forEach(f=>f.style.width='0');
+ $('total').textContent='00:00';$('num').textContent=0;$('sec').disabled=false;
+ $('start').hidden=false;$('end').hidden=true;preview()}
+$('start').onclick=run;$('end').onclick=reset;
+$('sec').oninput=preview;
+$('sound').onchange=()=>timer?schedule():hush();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&timer){wake();schedule();tick()}});
+try{const s=localStorage.getItem('sec');if(s)$('sec').value=s}catch(e){}
+preview();
+</script>
+</body>
+</html>
